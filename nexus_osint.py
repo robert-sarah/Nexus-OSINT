@@ -329,7 +329,7 @@ class NexusEngine:
         """Énumération DNS complète"""
         self.console.print("[cyan]→ DNS Enumeration...[/cyan]")
         records = {}
-        record_types = ['A', 'AAAA', 'MX', 'NS', 'TXT', 'SOA', 'CNAME', 'PTR', 'SRV', 'CAA']
+        record_types = ["A", "AAAA", "MX", "NS", "TXT", "SOA", "CNAME", "PTR", "SRV", "CAA"]
         
         for rtype in record_types:
             try:
@@ -343,13 +343,13 @@ class NexusEngine:
         
         # Zone Transfer Attempt
         try:
-            ns_servers = records.get('NS', [])
+            ns_servers = records.get("NS", [])
             if ns_servers:
-                ns = str(ns_servers[0]).rstrip('.')
+                ns = str(ns_servers[0]).rstrip(".")
                 zone = dns.zone.from_xfr(dns.query.xfr(ns, domain, timeout=Config.DNS_TIMEOUT))
-                records['AXFR'] = [node.to_text(name) for name, node in zone.items()]
+                records["AXFR"] = [node.to_text(name) for name, node in zone.items()]
         except:
-            records['AXFR'] = []
+            records["AXFR"] = []
         
         return records
 
@@ -367,7 +367,7 @@ class NexusEngine:
                     resolver = dns.resolver.Resolver()
                     resolver.timeout = 2
                     resolver.lifetime = 2
-                    answers = resolver.resolve(full_domain, 'A')
+                    answers = resolver.resolve(full_domain, "A")
                     ips = [str(rdata) for rdata in answers]
                     progress.update(task, advance=1)
                     return {"subdomain": full_domain, "ips": ips, "status": "alive"}
@@ -388,15 +388,15 @@ class NexusEngine:
         try:
             w = whois.whois(domain)
             return {
-                "registrar": w.registrar if hasattr(w, 'registrar') else None,
-                "creation_date": str(w.creation_date) if hasattr(w, 'creation_date') else None,
-                "expiration_date": str(w.expiration_date) if hasattr(w, 'expiration_date') else None,
-                "updated_date": str(w.updated_date) if hasattr(w, 'updated_date') else None,
-                "name_servers": w.name_servers if hasattr(w, 'name_servers') else [],
-                "status": w.status if hasattr(w, 'status') else None,
-                "emails": w.emails if hasattr(w, 'emails') else [],
-                "org": w.org if hasattr(w, 'org') else None,
-                "country": w.country if hasattr(w, 'country') else None
+                "registrar": w.registrar if hasattr(w, "registrar") else None,
+                "creation_date": str(w.creation_date) if hasattr(w, "creation_date") else None,
+                "expiration_date": str(w.expiration_date) if hasattr(w, "expiration_date") else None,
+                "updated_date": str(w.updated_date) if hasattr(w, "updated_date") else None,
+                "name_servers": w.name_servers if hasattr(w, "name_servers") else [],
+                "status": w.status if hasattr(w, "status") else None,
+                "emails": w.emails if hasattr(w, "emails") else [],
+                "org": w.org if hasattr(w, "org") else None,
+                "country": w.country if hasattr(w, "country") else None
             }
         except Exception as e:
             return {"error": str(e)}
@@ -411,13 +411,13 @@ class NexusEngine:
                     cert = ssock.getpeercert()
                     cipher = ssock.cipher()
                     return {
-                        "subject": dict(x[0] for x in cert.get('subject', [])),
-                        "issuer": dict(x[0] for x in cert.get('issuer', [])),
-                        "version": cert.get('version'),
-                        "serial_number": cert.get('serialNumber'),
-                        "not_before": cert.get('notBefore'),
-                        "not_after": cert.get('notAfter'),
-                        "san": cert.get('subjectAltName', []),
+                        "subject": dict(x[0] for x in cert.get("subject", [])),
+                        "issuer": dict(x[0] for x in cert.get("issuer", [])),
+                        "version": cert.get("version"),
+                        "serial_number": cert.get("serialNumber"),
+                        "not_before": cert.get("notBefore"),
+                        "not_after": cert.get("notAfter"),
+                        "san": cert.get("subjectAltName", []),
                         "cipher": cipher,
                         "tls_version": ssock.version()
                     }
@@ -436,10 +436,10 @@ class NexusEngine:
         
         base_url = f"https://{domain}"
         session = requests.Session()
-        session.headers.update({'User-Agent': Config.USER_AGENTS[0]})
+        session.headers.update({"User-Agent": Config.USER_AGENTS[0]})
         
         # Check paths
-        for path in Wordlists.WEB_PATHS[:50]:  # Limit pour performance
+        for path in Wordlists.WEB_PATHS[:50]:
             try:
                 url = f"{base_url}{path}"
                 resp = session.get(url, timeout=Config.HTTP_TIMEOUT, allow_redirects=False, verify=False)
@@ -472,8 +472,8 @@ class NexusEngine:
             
             # Nmap scan
             nm = nmap.PortScanner()
-            ports_str = ','.join(map(str, Wordlists.TOP_PORTS[:100]))  # Top 100 ports
-            nm.scan(ip, ports_str, arguments='-sV -sC --open')
+            ports_str = ",".join(map(str, Wordlists.TOP_PORTS[:100]))
+            nm.scan(ip, ports_str, arguments="-sV -sC --open")
             
             results = []
             if ip in nm.all_hosts():
@@ -484,10 +484,10 @@ class NexusEngine:
                         results.append({
                             "port": port,
                             "protocol": proto,
-                            "state": port_info['state'],
-                            "service": port_info.get('name', 'unknown'),
-                            "version": port_info.get('version', ''),
-                            "product": port_info.get('product', '')
+                            "state": port_info["state"],
+                            "service": port_info.get("name", "unknown"),
+                            "version": port_info.get("version", ""),
+                            "product": port_info.get("product", "")
                         })
             return results
         except Exception as e:
@@ -505,10 +505,10 @@ class NexusEngine:
             resp = session.get(url, timeout=Config.HTTP_TIMEOUT, verify=False)
             
             headers_tech = {
-                "X-Powered-By": resp.headers.get('X-Powered-By'),
-                "Server": resp.headers.get('Server'),
-                "X-AspNet-Version": resp.headers.get('X-AspNet-Version'),
-                "X-Framework": resp.headers.get('X-Framework')
+                "X-Powered-By": resp.headers.get("X-Powered-By"),
+                "Server": resp.headers.get("Server"),
+                "X-AspNet-Version": resp.headers.get("X-AspNet-Version"),
+                "X-Framework": resp.headers.get("X-Framework")
             }
             
             return {
@@ -528,15 +528,15 @@ class NexusEngine:
             resp = requests.get(url, timeout=Config.HTTP_TIMEOUT, verify=False)
             
             # Regex pour emails
-            email_pattern = r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b'
+            email_pattern = r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b"
             found = re.findall(email_pattern, resp.text)
             emails.update(found)
             
             # Parse HTML
-            soup = BeautifulSoup(resp.text, 'html.parser')
-            for link in soup.find_all('a', href=True):
-                if 'mailto:' in link['href']:
-                    email = link['href'].replace('mailto:', '').split('?')[0]
+            soup = BeautifulSoup(resp.text, "html.parser")
+            for link in soup.find_all("a", href=True):
+                if "mailto:" in link["href"]:
+                    email = link["href"].replace("mailto:", "").split("?")[0]
                     emails.add(email)
         except:
             pass
@@ -665,13 +665,27 @@ class NexusEngine:
             
             async def check_platform(platform):
                 try:
-                    url = platform['url'].format(username)
-                    resp = requests.get(url, timeout=5, allow_redirects=True, verify=False, headers={'User-Agent': Config.USER_AGENTS[0]})
+                    url = platform["url"].format(username)
+                    resp = requests.get(url, timeout=5, allow_redirects=True, verify=False, headers={"User-Agent": Config.USER_AGENTS[0]})
                     progress.update(task, advance=1)
                     
-                    if resp.status_code == 200 and platform['check'] in resp.url:
+                    if resp.status_code == 200 and platform["check"] in resp.url:
                         return {
-                            "platform": platform['name'],
+                            "platform": platform["name"],
+                            "url": url,
+                            "status": "found",
+                            "http_code": resp.status_code
+                        }
+                except:
+                    progress.update(task, advance=1)
+                return None
+            
+            tasks = [check_platform(p) for p in Wordlists.SOCIAL_PLATFORMS]
+            results = await asyncio.gather(*tasks)
+            found = [r for r in results if r is not None]
+        
+        self.console.print(f"[green]✓ Found on {len(found)} platforms[/green]")
+        return found"platform": platform['name'],
                             "url": url,
                             "status": "found",
                             "http_code": resp.status_code
@@ -707,19 +721,19 @@ class NexusEngine:
                 
                 return {
                     "profile": {
-                        "name": data.get('name'),
-                        "bio": data.get('bio'),
-                        "company": data.get('company'),
-                        "location": data.get('location'),
-                        "email": data.get('email'),
-                        "blog": data.get('blog'),
-                        "twitter": data.get('twitter_username'),
-                        "public_repos": data.get('public_repos'),
-                        "followers": data.get('followers'),
-                        "following": data.get('following'),
-                        "created_at": data.get('created_at')
+                        "name": data.get("name"),
+                        "bio": data.get("bio"),
+                        "company": data.get("company"),
+                        "location": data.get("location"),
+                        "email": data.get("email"),
+                        "blog": data.get("blog"),
+                        "twitter": data.get("twitter_username"),
+                        "public_repos": data.get("public_repos"),
+                        "followers": data.get("followers"),
+                        "following": data.get("following"),
+                        "created_at": data.get("created_at")
                     },
-                    "repositories": [{"name": r['name'], "url": r['html_url'], "stars": r['stargazers_count']} for r in repos[:20]],
+                    "repositories": [{"name": r["name"], "url": r["html_url"], "stars": r["stargazers_count"]} for r in repos[:20]],
                     "gists_count": len(gists)
                 }
             else:
@@ -795,7 +809,7 @@ class NexusEngine:
         """Scan complet d'email"""
         self.console.print(f"\n[bold yellow]🎯 Scanning email: {email}[/bold yellow]\n")
         
-        domain = email.split('@')[1] if '@' in email else None
+        domain = email.split("@")[1] if "@" in email else None
         
         results = {
             "email": email,
@@ -807,7 +821,7 @@ class NexusEngine:
             "social_recovery": await self._social_recovery_check(email)
         }
         
-        self._save_results(email.replace('@', '_at_'), results)
+        self._save_results(email.replace("@", "_at_"), results)
         return results
 
     def _validate_email_format(self, email: str) -> Dict:
@@ -837,7 +851,7 @@ class NexusEngine:
     async def _email_reputation(self, email: str) -> Dict:
         """Réputation email"""
         self.console.print("[cyan]→ Email Reputation Check...[/cyan]")
-        domain = email.split('@')[1] if '@' in email else None
+        domain = email.split("@")[1] if "@" in email else None
         
         if not domain:
             return {"error": "Invalid email"}
@@ -845,7 +859,7 @@ class NexusEngine:
         # Check MX records
         try:
             resolver = dns.resolver.Resolver()
-            mx_records = resolver.resolve(domain, 'MX')
+            mx_records = resolver.resolve(domain, "MX")
             mx_list = [str(rdata.exchange) for rdata in mx_records]
             
             return {
